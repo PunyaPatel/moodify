@@ -167,8 +167,8 @@ export default function ModifyDocument() {
                 gap: "0.75rem",
                 padding: "1rem",
                 marginBottom: "1.5rem",
-                background: "rgba(99, 102, 241, 0.1)",
-                border: "1px solid rgba(99, 102, 241, 0.3)",
+                background: "var(--card2)",
+                border: "1px solid var(--border)",
                 borderRadius: "12px",
               }}
             >
@@ -177,7 +177,7 @@ export default function ModifyDocument() {
                 id="keepOriginal"
                 checked={keepOriginalContent}
                 onChange={(e) => setKeepOriginalContent(e.target.checked)}
-                style={{ width: "18px", height: "18px", accentColor: "#6366f1" }}
+                style={{ width: "18px", height: "18px", accentColor: "#4070D0" }}
               />
               <label htmlFor="keepOriginal" style={{ cursor: "pointer", fontSize: "0.95rem" }}>
                 <strong>Keep original content</strong>

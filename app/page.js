@@ -6,24 +6,40 @@ import styles from "./page.module.css";
 export default function Home() {
   return (
     <div className={styles.container}>
-      <div className={`${styles.hero} animate-fade-in`}>
-        <h1 className={`gradient-text ${styles.heroTitle}`}>
-          Effortless Practical Files
+      <div className={`${styles.hero} animate-fade-in`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '3rem' }}>
+         <div style={{ 
+            display: 'inline-flex', 
+            alignItems: 'center', 
+            gap: '0.5rem', 
+            background: 'var(--bg)', 
+            border: '1px solid #A2B9E6', 
+            borderRadius: '20px', 
+            padding: '0.4rem 1rem', 
+            color: '#4070D0',
+            fontSize: '0.875rem',
+            marginBottom: '1.5rem',
+            fontWeight: '500'
+         }}>
+            <span style={{ fontSize: '0.8rem' }}>●</span> Built for university students
+         </div>
+         <h1 className={styles.heroTitle} style={{ color: '#1A3A7C', fontWeight: '800', lineHeight: '1.1', marginBottom: '1rem', letterSpacing: '-0.5px' }}>
+          Your practical files,<br/>
+          <span style={{ color: '#4070D0' }}>done in seconds.</span>
         </h1>
-        <p className={styles.heroSubtitle}>
-          The smartest tool tailored for university students. Create stunning, perfectly formatted files in seconds or seamlessly modify existing ones.
+        <p className={styles.heroSubtitle} style={{ color: '#4A6B9C', fontSize: '1.1rem' }}>
+          Generate formatted practical PDFs instantly.
         </p>
       </div>
 
       <div className={styles.grid}>
         {/* Create Mode Card */}
         <div className={`glass-container ${styles.card} animate-fade-in delay-1`}>
-          <div className={styles.iconWrapper}>
+          <div className={styles.iconWrapper} style={{ background: 'rgba(64, 112, 208, 0.15)' }}>
              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="url(#paint0_linear)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <defs>
                 <linearGradient id="paint0_linear" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#818cf8"/>
-                  <stop offset="1" stopColor="#f472b6"/>
+                  <stop stopColor="#4070D0"/>
+                  <stop offset="1" stopColor="#8AA8DF"/>
                 </linearGradient>
               </defs>
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -41,12 +57,12 @@ export default function Home() {
 
         {/* Modify Mode Card */}
         <div className={`glass-container ${styles.card} animate-fade-in delay-2`}>
-           <div className={styles.iconWrapper}>
+           <div className={styles.iconWrapper} style={{ background: 'rgba(26, 58, 124, 0.1)' }}>
              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="url(#paint1_linear)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                <defs>
                  <linearGradient id="paint1_linear" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                   <stop stopColor="#34d399"/>
-                   <stop offset="1" stopColor="#3b82f6"/>
+                   <stop stopColor="#1A3A7C"/>
+                   <stop offset="1" stopColor="#4070D0"/>
                  </linearGradient>
                </defs>
                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -55,7 +71,7 @@ export default function Home() {
           </div>
           <h2>Modify a Document</h2>
           <p>Have an existing file? Upload your PDF/Word document, extract its contents automatically, modify the details, and generate a freshly formatted copy.</p>
-          <Link href="/modify" className={`btn btn-primary ${styles.actionBtn}`} style={{ background: 'linear-gradient(135deg, #3b82f6, #06b6d4)' }}>
+          <Link href="/modify" className={`btn btn-primary ${styles.actionBtn}`} style={{ background: 'linear-gradient(135deg, #1A3A7C, #4070D0)' }}>
             Start Modifying 🪄
           </Link>
         </div>

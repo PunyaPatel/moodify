@@ -1,21 +1,23 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --bg-gradient-start: #0f172a; /* Slate 900 */
-  --bg-gradient-end: #1e1b4b; /* Indigo 950 */
-  
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  
-  --primary-color: #6366f1; /* Indigo 500 */
-  --primary-hover: #4f46e5; /* Indigo 600 */
-  --secondary-color: #ec4899; /* Pink 500 */
-  
-  --text-primary: #f8fafc; /* Slate 50 */
-  --text-secondary: #94a3b8; /* Slate 400 */
-  
-  --glow-color: rgba(99, 102, 241, 0.5);
+  --bg:        #F0F4FF;
+  --bg2:       #FFFFFF;
+  --bg3:       #DAE3F3;
+  --accent:    #4070D0;
+  --accent2:   #8AA8DF;
+  --accent3:   #E5EDFC;
+  --text:      #1A3A7C;
+  --text2:     #2A4B8D;
+  --text3:     #4A6B9C;
+  --border:    rgba(64, 112, 208, 0.2);
+  --border2:   rgba(64, 112, 208, 0.4);
+  --card:      rgba(255, 255, 255, 0.7);
+  --card2:     #DAE3F3;
+  --danger:    #f87171;
+  --success:   #4070D0;
+  --radius:    14px;
+  --radius2:   20px;
 }
 
 * {
@@ -26,8 +28,8 @@
 
 body {
   font-family: 'Outfit', sans-serif;
-  background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -37,44 +39,45 @@ body {
 body::before {
   content: '';
   position: absolute;
-  top: -10%;
-  left: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, var(--primary-color) 0%, transparent 70%);
+  top: 0;
+  right: 0;
+  width: 400px;
+  height: 400px;
+  background: rgba(138, 168, 223, 0.3);
   filter: blur(150px);
-  opacity: 0.3;
   z-index: -1;
+  border-radius: 50%;
 }
 
 body::after {
   content: '';
   position: absolute;
-  bottom: -10%;
-  right: -10%;
-  width: 50%;
-  height: 50%;
-  background: radial-gradient(circle, var(--secondary-color) 0%, transparent 70%);
+  bottom: 0;
+  left: 0;
+  width: 300px;
+  height: 300px;
+  background: rgba(64, 112, 208, 0.2);
   filter: blur(150px);
-  opacity: 0.2;
   z-index: -1;
+  border-radius: 50%;
 }
 
 /* Glassmorphism Classes */
 .glass-container {
-  background: var(--glass-bg);
+  background: var(--card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: 24px;
-  box-shadow: var(--glass-shadow);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  box-shadow: 0 4px 15px rgba(26, 58, 124, 0.08);
   padding: 2rem;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .glass-container:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45), 0 0 20px var(--glow-color);
+  box-shadow: 0 12px 30px rgba(26, 58, 124, 0.15), 0 0 15px var(--accent3);
+  border-color: var(--border2);
 }
 
 /* Typography */
@@ -85,14 +88,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .gradient-text {
-  background: linear-gradient(to right, #818cf8, #f472b6);
+  background: linear-gradient(135deg, var(--text), var(--accent));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 p {
-  color: var(--text-secondary);
+  color: var(--text3);
   line-height: 1.6;
   margin-bottom: 1.5rem;
 }
@@ -105,7 +108,7 @@ p {
   padding: 0.75rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: var(--radius);
   cursor: pointer;
   transition: all 0.3s ease;
   border: none;
@@ -114,24 +117,26 @@ p {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-  color: white;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 15px rgba(64, 112, 208, 0.3);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(64, 112, 208, 0.4);
 }
 
 .btn-secondary {
-  background: var(--glass-bg);
-  color: var(--text-primary);
-  border: 1px solid var(--glass-border);
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--accent2);
+  color: #FFFFFF;
+  border-color: var(--accent);
   transform: translateY(-2px);
 }
 
@@ -147,9 +152,9 @@ p {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -180,9 +185,9 @@ p {
 .footer {
   padding: 2rem;
   text-align: center;
-  color: var(--text-secondary);
-  border-top: 1px solid var(--glass-border);
-  background: rgba(15, 23, 42, 0.4);
+  color: var(--text3);
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 /* Forms */
@@ -195,25 +200,29 @@ p {
   font-size: 0.875rem;
   font-weight: 500;
   margin-bottom: 0.5rem;
-  color: var(--text-primary);
+  color: var(--text3);
 }
 
-.form-input, .form-textarea {
+.form-input, .form-textarea, select.form-input {
   width: 100%;
   padding: 0.75rem 1rem;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  color: var(--text-primary);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
   font-family: inherit;
   font-size: 1rem;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.form-input:focus, .form-textarea:focus {
+.form-input::placeholder, .form-textarea::placeholder {
+  color: var(--text3);
+}
+
+.form-input:focus, .form-textarea:focus, select.form-input:focus {
   outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(64, 112, 208, 0.15);
 }
 
 .form-textarea {

@@ -30,13 +30,20 @@ export async function modifyPdf(originalBytes, opts) {
     const page = pages[i];
     const { width, height } = page.getSize();
 
-    /* ---- WHITE-OUT existing header area ---- */
+    /* ---- Override existing header area with new background ---- */
     page.drawRectangle({
       x: 0,
-      y: height - margin - 10,
+      y: height - margin - 15,
       width,
-      height: margin + 10,
-      color: rgb(1, 1, 1),        // white
+      height: margin + 15,
+      color: rgb(240/255, 244/255, 255/255),
+    });
+
+    page.drawLine({
+      start: { x: 0, y: height - margin - 15 },
+      end: { x: width, y: height - margin - 15 },
+      thickness: 2,
+      color: rgb(64/255, 112/255, 208/255),
     });
 
     /* ---- Draw new header ---- */
@@ -46,7 +53,7 @@ export async function modifyPdf(originalBytes, opts) {
         y: height - margin,
         size: headerFontSz,
         font: timesRomanBold,
-        color: rgb(0, 0, 0),
+        color: rgb(26/255, 58/255, 124/255),
       });
     }
 
@@ -57,7 +64,7 @@ export async function modifyPdf(originalBytes, opts) {
         y: height - margin,
         size: headerFontSz,
         font: timesRomanBold,
-        color: rgb(0, 0, 0),
+        color: rgb(26/255, 58/255, 124/255),
       });
     }
 
