@@ -4,7 +4,7 @@ export async function generateDocx(data, images) {
   const children = [];
 
   // Practical No.
-  const practText = `PRACTICAL-${data.practicalNo}`;
+  const practText = data.practicalNo || "";
   const alignPract = data.practicalNoAlign === "center" ? AlignmentType.CENTER : (data.practicalNoAlign === "right" ? AlignmentType.RIGHT : AlignmentType.LEFT);
   children.push(
     new Paragraph({
@@ -55,7 +55,7 @@ export async function generateDocx(data, images) {
   );
 
   // Code Content
-  const codeText = data.code ? data.code.replace(/\t/g, "    ") : "";
+  const codeText = data.code ? data.code.replace(/\r/g, "").replace(/\t/g, "    ") : "";
   const codeLines = codeText.split('\n');
   for (const line of codeLines) {
       children.push(
@@ -73,7 +73,7 @@ export async function generateDocx(data, images) {
   }
 
   // Output
-  if (images && images.length > 0) {
+  if ((images && images.length > 0) || (data.outputText && data.outputText.trim() !== "")) {
       children.push(new Paragraph({ text: "" }));
       children.push(
           new Paragraph({
@@ -88,9 +88,45 @@ export async function generateDocx(data, images) {
           })
       );
       
+      if (data.outputText && data.outputText.trim() !== "") {
+        const outLines = data.outputText.replace(/\r/g, "").replace(/\t/g, "    ").split('\n');
+        for (const line of outLines) {
+            children.push(
+                new Paragraph({
+                    children: [
+                         new TextRun({
+                             text: line,
+                             size: 24,
+                             font: "Times New Roman",
+                             color: "000000"
+                         })
+                    ]
+                })
+            );
+        }
+      }
+      
       for (const img of images) {
          try {
-             const imageBytes = await fetch(img.dataUrl).then(res => res.arrayBuffer());
+             let imageBytes;
+             if (img.file && (img.file.type === "image/png" || img.file.type === "image/jpeg" || img.file.type === "image/jpg")) {
+                imageBytes = await fetch(img.dataUrl).then(res => res.arrayBuffer());
+             } else {
+                // Fallback via canvas for unsupported types in MS Word (WebP/HEIC)
+                const imgObj = new Image();
+                await new Promise((resolve) => {
+                  imgObj.onload = resolve;
+                  imgObj.onerror = resolve; // skip if fails
+                  imgObj.src = img.dataUrl;
+                });
+                const canvas = document.createElement("canvas");
+                canvas.width = imgObj.width;
+                canvas.height = imgObj.height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(imgObj, 0, 0);
+                const pngDataUrl = canvas.toDataURL("image/png");
+                imageBytes = await fetch(pngDataUrl).then(r => r.arrayBuffer());
+             }
              
              children.push(
                  new Paragraph({

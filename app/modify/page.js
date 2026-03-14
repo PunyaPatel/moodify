@@ -15,7 +15,6 @@ export default function ModifyDocument() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isModifiedMode, setIsModifiedMode] = useState(false);
   const [keepOriginalContent, setKeepOriginalContent] = useState(true);
-  const [keepOriginalOutput, setKeepOriginalOutput] = useState(true);
 
   const [formData, setFormData] = useState({
     subject: "",
@@ -93,17 +92,6 @@ export default function ModifyDocument() {
 
       if (keepOriginalContent && originalBytes && fileToModify?.name.endsWith(".pdf")) {
         // In-place modification — preserve all original content
-        fileBytes = await modifyPdf(originalBytes, {
-          subject: formData.subject,
-          enrollmentNo: formData.enrollmentNo,
-          footerText: formData.footerText,
-          footerAlign: formData.footerAlign,
-          includePageNum: formData.includePageNum,
-        });
-        mimeType = "application/pdf";
-        extension = "pdf";
-      } else if (!keepOriginalContent && keepOriginalOutput && outputImages.length === 0 && originalBytes && isPdfFile) {
-        // User wants to keep original output but change header/footer — use in-place modification
         fileBytes = await modifyPdf(originalBytes, {
           subject: formData.subject,
           enrollmentNo: formData.enrollmentNo,
@@ -240,9 +228,9 @@ export default function ModifyDocument() {
               <>
                 <div className={styles.grid2}>
                   <div className="form-group">
-                    <label className="form-label">Practical No. &amp; Alignment</label>
+                    <label className="form-label">Main heading &amp; Alignment</label>
                     <div style={{ display: "flex", gap: "0.5rem" }}>
-                      <input type="text" name="practicalNo" value={formData.practicalNo} onChange={handleInputChange} className="form-input" placeholder="e.g. 1" style={{ flex: 2 }} />
+                      <input type="text" name="practicalNo" value={formData.practicalNo} onChange={handleInputChange} className="form-input" placeholder="e.g. Practical-8" style={{ flex: 2 }} />
                       <select name="practicalNoAlign" value={formData.practicalNoAlign} onChange={handleInputChange} className="form-input" style={{ flex: 1, padding: "0.5rem" }}>
                         <option value="left">Left</option>
                         <option value="center">Center</option>
@@ -263,7 +251,13 @@ export default function ModifyDocument() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Output Images <span>(Optional, upload replacement or additional images)</span></label>
+                  <label className="form-label">Output Results <span>(Optional)</span></label>
+                  <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>
+                    Provide text output, upload images, or both.
+                  </p>
+
+                  <textarea name="outputText" value={formData.outputText || ""} onChange={handleInputChange} className="form-textarea" placeholder="Paste text output here..." style={{ minHeight: "100px", fontFamily: "monospace", marginBottom: "1rem" }} />
+
                   <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="form-input" style={{ padding: "0.5rem" }} />
 
                   {outputImages.length > 0 && (
@@ -279,31 +273,7 @@ export default function ModifyDocument() {
                     </div>
                   )}
 
-                  {outputImages.length === 0 && isPdfFile && (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.75rem",
-                        padding: "0.75rem 1rem",
-                        marginTop: "0.75rem",
-                        background: "rgba(52, 211, 153, 0.1)",
-                        border: "1px solid rgba(52, 211, 153, 0.3)",
-                        borderRadius: "8px",
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        id="keepOutput"
-                        checked={keepOriginalOutput}
-                        onChange={(e) => setKeepOriginalOutput(e.target.checked)}
-                        style={{ width: "16px", height: "16px", accentColor: "#34d399" }}
-                      />
-                      <label htmlFor="keepOutput" style={{ cursor: "pointer", fontSize: "0.875rem" }}>
-                        Keep original output images from the uploaded document
-                      </label>
-                    </div>
-                  )}
+                  {/* OutputImages.length === 0 optional block removed since output is optional */}
                 </div>
 
                 <div className="form-group" style={{ display: "flex", alignItems: "center", gap: "1rem", marginTop: "1rem" }}>

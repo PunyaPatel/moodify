@@ -71,6 +71,7 @@ function extractFieldsFromText(text) {
     practicalNoAlign: "left",
     aim: "",
     code: "",
+    outputText: "",
     footerText: "",
     footerAlign: "center",
     includePageNum: false,

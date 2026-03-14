@@ -1,5 +1,21 @@
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
+function sanitizeWinAnsi(text) {
+  if (!text) return "";
+  return text
+    .replace(/[\u2018\u2019]/g, "'") // Smart single quotes
+    .replace(/[\u201C\u201D]/g, '"') // Smart double quotes
+    .replace(/[\u2013\u2014]/g, "-") // En and Em dashes
+    .replace(/\u2026/g, "...")       // Ellipsis
+    .replace(/\u0435/g, "e")         // Cyrillic 'e' to Latin 'e'
+    .replace(/\u0430/g, "a")         // Cyrillic 'a' to Latin 'a'
+    .replace(/\u043E/g, "o")         // Cyrillic 'o' to Latin 'o'
+    .replace(/\u0440/g, "p")         // Cyrillic 'p' to Latin 'p'
+    .replace(/\u0441/g, "c")         // Cyrillic 'c' to Latin 'c'
+    .replace(/\u0445/g, "x")         // Cyrillic 'x' to Latin 'x'
+    .replace(/[^\x00-\x7F\xA0-\xFF]/g, ""); // Strip other unsupported WinAnsi chars
+}
+
 export async function generatePdf(data, images) {
   const pdfDoc = await PDFDocument.create();
 
@@ -31,7 +47,8 @@ export async function generatePdf(data, images) {
   // --- Helper: draw wrapped text (returns updated curY) ---
   function drawWrapped(text, font, size, spacing) {
     if (!text) return;
-    const lines = text.replace(/\t/g, "    ").split("\n");
+    const cleanText = sanitizeWinAnsi(text);
+    const lines = cleanText.replace(/\r/g, "").replace(/\t/g, "    ").split("\n");
     for (const rawLine of lines) {
       if (rawLine === "") {
         curY -= spacing;
@@ -65,7 +82,7 @@ export async function generatePdf(data, images) {
   }
 
   // ========== PRACTICAL NO. ==========
-  const practText = `PRACTICAL-${data.practicalNo}`;
+  const practText = sanitizeWinAnsi(data.practicalNo || "");
   const practW = timesRomanBold.widthOfTextAtSize(practText, practicalSize);
   let practX = margin;
   if (data.practicalNoAlign === "center") practX = (width - practW) / 2;
@@ -128,9 +145,9 @@ export async function generatePdf(data, images) {
   // Code body — Times New Roman (same font as Aim), black color
   drawWrapped(data.code, timesRoman, codeSize, codeSize + 4);
 
-  // ========== OUTPUT IMAGES ==========
+  // ========== OUTPUT ==========
   curY -= 10;
-  if (images && images.length > 0) {
+  if ((images && images.length > 0) || (data.outputText && data.outputText.trim() !== "")) {
     ensureSpace(100);
     page.drawText("OUTPUT:", {
       x: margin,
@@ -141,19 +158,36 @@ export async function generatePdf(data, images) {
     });
     curY -= 20;
 
+    if (data.outputText && data.outputText.trim() !== "") {
+      drawWrapped(data.outputText, timesRoman, codeSize, codeSize + 4);
+    }
+
     for (const img of images) {
       try {
         const imageBytes = await fetch(img.dataUrl).then((r) => r.arrayBuffer());
         let embedded;
-        if (img.file.type === "image/png") {
+        if (img.file && img.file.type === "image/png") {
           embedded = await pdfDoc.embedPng(imageBytes);
         } else if (
-          img.file.type === "image/jpeg" ||
-          img.file.type === "image/jpg"
+          img.file && (img.file.type === "image/jpeg" || img.file.type === "image/jpg")
         ) {
           embedded = await pdfDoc.embedJpg(imageBytes);
         } else {
-          continue;
+          // Fallback via canvas for WebP/HEIC/HEIF on mobile
+          const imgObj = new Image();
+          await new Promise((resolve, reject) => {
+            imgObj.onload = resolve;
+            imgObj.onerror = resolve; // just skip if fails
+            imgObj.src = img.dataUrl;
+          });
+          const canvas = document.createElement("canvas");
+          canvas.width = imgObj.width;
+          canvas.height = imgObj.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imgObj, 0, 0);
+          const pngDataUrl = canvas.toDataURL("image/png");
+          const pngBytes = await fetch(pngDataUrl).then(r => r.arrayBuffer());
+          embedded = await pdfDoc.embedPng(pngBytes);
         }
 
         const dims = embedded.scale(0.5);

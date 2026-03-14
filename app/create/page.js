@@ -103,9 +103,9 @@ export default function CreateDocument() {
 
         <div className={styles.grid2}>
           <div className="form-group">
-            <label className="form-label">Practical No. & Alignment</label>
+            <label className="form-label">Main heading & Alignment</label>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <input type="text" name="practicalNo" value={formData.practicalNo} onChange={handleInputChange} className="form-input" placeholder="e.g. 1" required style={{ flex: 2 }} />
+              <input type="text" name="practicalNo" value={formData.practicalNo} onChange={handleInputChange} className="form-input" placeholder="e.g. Practical-8" required style={{ flex: 2 }} />
               <select name="practicalNoAlign" value={formData.practicalNoAlign} onChange={handleInputChange} className="form-input" style={{ flex: 1, padding: "0.5rem" }}>
                 <option value="left">Left</option>
                 <option value="center">Center</option>
@@ -144,7 +144,13 @@ export default function CreateDocument() {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Output Images</label>
+          <label className="form-label">Output Results <span>(Optional)</span></label>
+          <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", marginBottom: "0.5rem" }}>
+            Provide text output, upload images, or both.
+          </p>
+          
+          <textarea name="outputText" value={formData.outputText || ""} onChange={handleInputChange} className="form-textarea" placeholder="Paste text output here..." style={{ minHeight: "100px", fontFamily: "monospace", marginBottom: "1rem" }} />
+          
           <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="form-input" style={{ padding: "0.5rem" }} />
           
           {outputImages.length > 0 && (
