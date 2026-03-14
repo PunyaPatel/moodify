@@ -68,8 +68,12 @@ function extractFieldsFromText(text) {
     subject: "",
     enrollmentNo: "",
     practicalNo: "",
+    practicalNoAlign: "left",
     aim: "",
-    code: ""
+    code: "",
+    footerText: "",
+    footerAlign: "center",
+    includePageNum: false,
   };
 
   const enrollMatch = text.match(/IU\d+[A-Z0-9()-]+/i) || text.match(/[A-Z0-9]{10,}/i);

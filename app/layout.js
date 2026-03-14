@@ -3,6 +3,9 @@ import "./globals.css";
 export const metadata = {
   title: "Moodify | Premium Practical File Generator",
   description: "Create and modify practical files easily with a stunning user interface.",
+  icons: {
+    icon: "/icon.png",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -12,7 +15,11 @@ export default function RootLayout({ children }) {
         <div className="main-layout">
           <header className="header">
             <a href="/" className="logo">
-              <span className="gradient-text">Moodify</span>
+              <img
+                src="/logo.png"
+                alt="Moodify"
+                style={{ height: "64px", objectFit: "contain" }}
+              />
             </a>
             <nav style={{ display: 'flex', gap: '1rem' }}>
               <a href="https://github.com/PunyaPatel" target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}>

@@ -1,4 +1,4 @@
-import { Document, Paragraph, TextRun, Packer, ImageRun, Header, Footer, AlignmentType, PageNumber, TextDirection } from "docx";
+import { Document, Paragraph, TextRun, Packer, ImageRun, Header, Footer, AlignmentType, PageNumber, UnderlineType } from "docx";
 
 export async function generateDocx(data, images) {
   const children = [];
@@ -13,27 +13,14 @@ export async function generateDocx(data, images) {
         new TextRun({
           text: practText,
           bold: true,
-          size: 28, // 14pt (size is in half-points)
-          font: "Times New Roman"
+          size: 32, // 16pt (size is in half-points)
+          font: "Times New Roman",
+          underline: { type: UnderlineType.SINGLE, color: "000000" }
         }),
       ],
     })
   );
   
-  // Underline for Practical No (simulated with a bottom border on the paragraph in docx, but text underline is easier)
-  children[0] = new Paragraph({
-       alignment: alignPract,
-       children: [
-         new TextRun({
-             text: practText,
-             bold: true,
-             size: 28,
-             font: "Times New Roman",
-             underline: {}
-         })
-       ]
-  });
-
   children.push(new Paragraph({ text: "" })); // spacing
 
   // Aim
@@ -43,9 +30,9 @@ export async function generateDocx(data, images) {
         new TextRun({
           text: `AIM: ${data.aim}`,
           bold: true,
-          size: 24, // 12pt
+          size: 28, // 14pt
           font: "Times New Roman",
-          underline: {}
+          underline: { type: UnderlineType.SINGLE, color: "000000" }
         }),
       ],
     })
@@ -60,7 +47,7 @@ export async function generateDocx(data, images) {
         new TextRun({
           text: "CODE:",
           bold: true,
-          size: 24,
+          size: 24, // 12pt
           font: "Times New Roman"
         }),
       ],
@@ -68,15 +55,17 @@ export async function generateDocx(data, images) {
   );
 
   // Code Content
-  const codeLines = data.code ? data.code.split('\n') : [];
+  const codeText = data.code ? data.code.replace(/\t/g, "    ") : "";
+  const codeLines = codeText.split('\n');
   for (const line of codeLines) {
       children.push(
           new Paragraph({
               children: [
                    new TextRun({
                        text: line,
-                       size: 20, // 10pt
-                       font: "Courier New"
+                       size: 24, // 12pt
+                       font: "Times New Roman",
+                       color: "000000"
                    })
               ]
           })
@@ -110,7 +99,7 @@ export async function generateDocx(data, images) {
                               data: imageBytes,
                               transformation: {
                                   width: 500, // standard width in docx
-                                  height: 300 // provisional height (docx auto-scales aspect ratio if needed practically, but we give a box)
+                                  height: 300 // provisional height
                               }
                           })
                       ]
@@ -123,19 +112,18 @@ export async function generateDocx(data, images) {
       }
   }
 
-
   // Construct Footer alignment
   const alignFooter = data.footerAlign === "left" ? AlignmentType.LEFT : (data.footerAlign === "right" ? AlignmentType.RIGHT : AlignmentType.CENTER);
   let footerChildren = [];
   
   if (data.includePageNum && data.footerText) {
-      footerChildren.push(new TextRun({ text: `${data.footerText} - Page `, size: 20, font: "Times New Roman" }));
+      footerChildren.push(new TextRun({ text: `${data.footerText} - Page `, size: 24, font: "Times New Roman" }));
       footerChildren.push(PageNumber.CURRENT);
   } else if (data.includePageNum) {
-      footerChildren.push(new TextRun({ text: "Page ", size: 20, font: "Times New Roman" }));
+      footerChildren.push(new TextRun({ text: "Page ", size: 24, font: "Times New Roman" }));
       footerChildren.push(PageNumber.CURRENT);
   } else if (data.footerText) {
-      footerChildren.push(new TextRun({ text: data.footerText, size: 20, font: "Times New Roman" }));
+      footerChildren.push(new TextRun({ text: data.footerText, size: 24, font: "Times New Roman" }));
   }
 
   const doc = new Document({

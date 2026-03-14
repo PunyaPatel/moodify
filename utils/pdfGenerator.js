@@ -1,214 +1,234 @@
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
 export async function generatePdf(data, images) {
-  // Create a new PDFDocument
   const pdfDoc = await PDFDocument.create();
-  
-  // Embed standard font
-  const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-  const timesRomanBoldFont = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
-  const courierFont = await pdfDoc.embedFont(StandardFonts.Courier);
 
-  const fontSize = 12;
-  const headerFontSize = 12;
+  // Embed fonts
+  const timesRoman = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+  const timesRomanBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+
+  // Font sizes (in pt)
+  const headerSize = 12;
+  const practicalSize = 16;
+  const aimSize = 14;
+  const codeSize = 12;
+  const footerSize = 12;
   const margin = 50;
 
-  // Add a blank page
   let page = pdfDoc.addPage();
   const { width, height } = page.getSize();
-  const maxWidth = width - (margin * 2);
-  let currentY = height - margin - 40; // leave space for header
+  const maxWidth = width - margin * 2;
+  let curY = height - margin - 40;
 
-  // Helper to draw wrapped text
-  const drawWrappedText = (text, x, y, font, size, lineSpacing = 16) => {
-    if (!text) return y;
-    const lines = text.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-        let line = lines[i];
-        if (line === '') {
-             y -= lineSpacing; // Keep empty lines
-             continue;
-        }
-        while (line.length > 0) {
-            let wrappedLine = line;
-            let textWidth = font.widthOfTextAtSize(wrappedLine, size);
-            
-            // Character-based wrapping for safety (handles both monospace and regular without complex logic)
-            while (textWidth > maxWidth && wrappedLine.length > 0) {
-                wrappedLine = wrappedLine.slice(0, -1);
-                textWidth = font.widthOfTextAtSize(wrappedLine, size);
-            }
-            // Try to break at the last space if it's not a single giant word
-            if (wrappedLine.length < line.length) {
-                const lastSpace = wrappedLine.lastIndexOf(' ');
-                if (lastSpace > 0) {
-                    wrappedLine = wrappedLine.substring(0, lastSpace);
-                }
-            }
-
-            if (y < margin) { page = pdfDoc.addPage(); y = height - margin - 40; }
-            page.drawText(wrappedLine, { x, y, size, font, color: rgb(0, 0, 0) });
-            y -= lineSpacing;
-            line = line.slice(wrappedLine.length).trimStart();
-        }
-    }
-    return y;
-  };
-
-  // Practical No.
-  const practText = `PRACTICAL-${data.practicalNo}`;
-  const practWidth = timesRomanBoldFont.widthOfTextAtSize(practText, fontSize + 2);
-  let practX = margin;
-  if (data.practicalNoAlign === "center") {
-    practX = (width / 2) - (practWidth / 2);
-  } else if (data.practicalNoAlign === "right") {
-    practX = width - margin - practWidth;
-  }
-  
-  if (currentY < margin) { page = pdfDoc.addPage(); currentY = height - margin - 40; }
-  page.drawText(practText, { x: practX, y: currentY, size: fontSize + 2, font: timesRomanBoldFont, color: rgb(0, 0, 0) });
-  page.drawLine({
-    start: { x: practX, y: currentY - 2 },
-    end: { x: practX + practWidth, y: currentY - 2 },
-    thickness: 1,
-    color: rgb(0, 0, 0)
-  });
-  currentY -= 20;
-  
-  // Aim
-  const aimText = `AIM: ${data.aim}`;
-  const aimWidth = timesRomanBoldFont.widthOfTextAtSize(aimText, fontSize);
-  if (currentY < margin) { page = pdfDoc.addPage(); currentY = height - margin - 40; }
-  
-  // If aim fits on one line, underline it fully. Else just draw text.
-  if (aimWidth <= maxWidth) {
-      page.drawText(aimText, { x: margin, y: currentY, size: fontSize, font: timesRomanBoldFont, color: rgb(0, 0, 0) });
-      page.drawLine({
-        start: { x: margin, y: currentY - 2 },
-        end: { x: margin + aimWidth, y: currentY - 2 },
-        thickness: 1,
-        color: rgb(0, 0, 0)
-      });
-      currentY -= 20;
-  } else {
-      currentY = drawWrappedText(aimText, margin, currentY, timesRomanBoldFont, fontSize, 20);
-  }
-  
-  // Code
-  if (currentY < margin) { page = pdfDoc.addPage(); currentY = height - margin - 40; }
-  page.drawText(`CODE:`, { x: margin, y: currentY, size: fontSize, font: timesRomanBoldFont, color: rgb(0, 0, 0) });
-  currentY -= 16;
-  currentY -= 5;
-  currentY = drawWrappedText(data.code, margin, currentY, courierFont, 10, 14);
-
-  // Images Generation (Output)
-  currentY -= 20;
-  if (images && images.length > 0) {
-    if (currentY < margin + 100) {
+  // --- Helper: add new page when needed ---
+  function ensureSpace(needed) {
+    if (curY - needed < margin) {
       page = pdfDoc.addPage();
-      currentY = height - margin - 40;
+      curY = height - margin - 40;
     }
+  }
 
-    page.drawText(`OUTPUT:`, { x: margin, y: currentY, size: fontSize, font: timesRomanBoldFont, color: rgb(0, 0, 0) });
-    currentY -= 20;
+  // --- Helper: draw wrapped text (returns updated curY) ---
+  function drawWrapped(text, font, size, spacing) {
+    if (!text) return;
+    const lines = text.replace(/\t/g, "    ").split("\n");
+    for (const rawLine of lines) {
+      if (rawLine === "") {
+        curY -= spacing;
+        continue;
+      }
+      let remaining = rawLine;
+      while (remaining.length > 0) {
+        // Find how many chars fit in maxWidth
+        let fit = remaining;
+        while (font.widthOfTextAtSize(fit, size) > maxWidth && fit.length > 1) {
+          fit = fit.slice(0, -1);
+        }
+        // Try word-break if we had to truncate
+        if (fit.length < remaining.length) {
+          const lastSp = fit.lastIndexOf(" ");
+          if (lastSp > 0) fit = fit.substring(0, lastSp);
+        }
+
+        ensureSpace(spacing);
+        page.drawText(fit, {
+          x: margin,
+          y: curY,
+          size,
+          font,
+          color: rgb(0, 0, 0),
+        });
+        curY -= spacing;
+        remaining = remaining.slice(fit.length).trimStart();
+      }
+    }
+  }
+
+  // ========== PRACTICAL NO. ==========
+  const practText = `PRACTICAL-${data.practicalNo}`;
+  const practW = timesRomanBold.widthOfTextAtSize(practText, practicalSize);
+  let practX = margin;
+  if (data.practicalNoAlign === "center") practX = (width - practW) / 2;
+  else if (data.practicalNoAlign === "right") practX = width - margin - practW;
+
+  ensureSpace(practicalSize + 6);
+  page.drawText(practText, {
+    x: practX,
+    y: curY,
+    size: practicalSize,
+    font: timesRomanBold,
+    color: rgb(0, 0, 0),
+  });
+  // Underline
+  page.drawLine({
+    start: { x: practX, y: curY - 3 },
+    end: { x: practX + practW, y: curY - 3 },
+    thickness: 1.2,
+    color: rgb(0, 0, 0),
+  });
+  curY -= practicalSize + 10;
+
+  // ========== AIM ==========
+  const aimText = `AIM: ${data.aim}`;
+  const aimW = timesRomanBold.widthOfTextAtSize(aimText, aimSize);
+
+  ensureSpace(aimSize + 6);
+  if (aimW <= maxWidth) {
+    // Single-line aim with underline
+    page.drawText(aimText, {
+      x: margin,
+      y: curY,
+      size: aimSize,
+      font: timesRomanBold,
+      color: rgb(0, 0, 0),
+    });
+    page.drawLine({
+      start: { x: margin, y: curY - 3 },
+      end: { x: margin + aimW, y: curY - 3 },
+      thickness: 1.2,
+      color: rgb(0, 0, 0),
+    });
+    curY -= aimSize + 10;
+  } else {
+    // Multi-line aim (no underline)
+    drawWrapped(aimText, timesRomanBold, aimSize, aimSize + 4);
+  }
+
+  // ========== CODE ==========
+  ensureSpace(codeSize + 6);
+  page.drawText("CODE:", {
+    x: margin,
+    y: curY,
+    size: codeSize,
+    font: timesRomanBold,
+    color: rgb(0, 0, 0),
+  });
+  curY -= codeSize + 6;
+
+  // Code body — Times New Roman (same font as Aim), black color
+  drawWrapped(data.code, timesRoman, codeSize, codeSize + 4);
+
+  // ========== OUTPUT IMAGES ==========
+  curY -= 10;
+  if (images && images.length > 0) {
+    ensureSpace(100);
+    page.drawText("OUTPUT:", {
+      x: margin,
+      y: curY,
+      size: codeSize,
+      font: timesRomanBold,
+      color: rgb(0, 0, 0),
+    });
+    curY -= 20;
 
     for (const img of images) {
-      let imageBytes;
       try {
-        imageBytes = await fetch(img.dataUrl).then(res => res.arrayBuffer());
-        let embeddedImage;
+        const imageBytes = await fetch(img.dataUrl).then((r) => r.arrayBuffer());
+        let embedded;
         if (img.file.type === "image/png") {
-          embeddedImage = await pdfDoc.embedPng(imageBytes);
-        } else if (img.file.type === "image/jpeg" || img.file.type === "image/jpg") {
-          embeddedImage = await pdfDoc.embedJpg(imageBytes);
+          embedded = await pdfDoc.embedPng(imageBytes);
+        } else if (
+          img.file.type === "image/jpeg" ||
+          img.file.type === "image/jpg"
+        ) {
+          embedded = await pdfDoc.embedJpg(imageBytes);
         } else {
-          continue; 
+          continue;
         }
 
-        const imgDims = embeddedImage.scale(0.5); 
-        let scaledWidth = imgDims.width;
-        let scaledHeight = imgDims.height;
-
-        if (scaledWidth > maxWidth) {
-          const ratio = maxWidth / scaledWidth;
-          scaledWidth *= ratio;
-          scaledHeight *= ratio;
+        const dims = embedded.scale(0.5);
+        let sw = dims.width;
+        let sh = dims.height;
+        if (sw > maxWidth) {
+          const r = maxWidth / sw;
+          sw *= r;
+          sh *= r;
         }
 
-        if (currentY - scaledHeight < margin) {
-          page = pdfDoc.addPage();
-          currentY = height - margin - 40;
-        }
-
-        currentY -= scaledHeight;
-        page.drawImage(embeddedImage, {
+        ensureSpace(sh + 10);
+        curY -= sh;
+        page.drawImage(embedded, {
           x: margin,
-          y: currentY,
-          width: scaledWidth,
-          height: scaledHeight,
+          y: curY,
+          width: sw,
+          height: sh,
         });
-        
-        currentY -= 20;
-
-      } catch(err) {
+        curY -= 20;
+      } catch (err) {
         console.error("Error embedding image:", err);
       }
     }
   }
 
-  // Header and Footer
-  const pages = pdfDoc.getPages();
-  for (let i = 0; i < pages.length; i++) {
-    const p = pages[i];
-    const pDims = p.getSize();
-    
-    // Draw Header
-    p.drawText(data.subject, {
-      x: margin,
-      y: pDims.height - margin,
-      size: headerFontSize,
-      font: timesRomanBoldFont,
-      color: rgb(0, 0, 0),
-    });
-    
-    const enrollTextWidth = timesRomanBoldFont.widthOfTextAtSize(data.enrollmentNo, headerFontSize);
-    p.drawText(data.enrollmentNo, {
-      x: pDims.width - margin - enrollTextWidth,
-      y: pDims.height - margin,
-      size: headerFontSize,
-      font: timesRomanBoldFont,
-      color: rgb(0, 0, 0),
-    });
+  // ========== HEADERS & FOOTERS (all pages) ==========
+  const allPages = pdfDoc.getPages();
+  for (let i = 0; i < allPages.length; i++) {
+    const p = allPages[i];
+    const d = p.getSize();
 
-    let footerTx = "";
-    if (data.includePageNum && data.footerText) {
-       footerTx = `${data.footerText} - Page ${i + 1}`;
-    } else if (data.includePageNum) {
-       footerTx = `Page ${i + 1}`;
-    } else if (data.footerText) {
-       footerTx = data.footerText;
+    // Header
+    if (data.subject) {
+      p.drawText(data.subject, {
+        x: margin,
+        y: d.height - margin,
+        size: headerSize,
+        font: timesRomanBold,
+        color: rgb(0, 0, 0),
+      });
+    }
+    if (data.enrollmentNo) {
+      const ew = timesRomanBold.widthOfTextAtSize(data.enrollmentNo, headerSize);
+      p.drawText(data.enrollmentNo, {
+        x: d.width - margin - ew,
+        y: d.height - margin,
+        size: headerSize,
+        font: timesRomanBold,
+        color: rgb(0, 0, 0),
+      });
     }
 
-    if (!footerTx) continue;
+    // Footer
+    let ftx = "";
+    if (data.includePageNum && data.footerText)
+      ftx = `${data.footerText} - Page ${i + 1}`;
+    else if (data.includePageNum) ftx = `Page ${i + 1}`;
+    else if (data.footerText) ftx = data.footerText;
 
-    const footerWidth = timesRomanFont.widthOfTextAtSize(footerTx, 10);
-    
-    let footerX = (pDims.width / 2) - (footerWidth / 2); // Default Center
-    if (data.footerAlign === "left") {
-      footerX = margin;
-    } else if (data.footerAlign === "right") {
-      footerX = pDims.width - margin - footerWidth;
-    }
+    if (!ftx) continue;
 
-    p.drawText(footerTx, {
-      x: footerX,
+    const fw = timesRoman.widthOfTextAtSize(ftx, footerSize);
+    let fx = (d.width - fw) / 2;
+    if (data.footerAlign === "left") fx = margin;
+    if (data.footerAlign === "right") fx = d.width - margin - fw;
+
+    p.drawText(ftx, {
+      x: fx,
       y: margin / 2,
-      size: 10,
-      font: timesRomanFont,
+      size: footerSize,
+      font: timesRoman,
       color: rgb(0, 0, 0),
     });
   }
 
-  const pdfBytes = await pdfDoc.save();
-  return pdfBytes;
+  return await pdfDoc.save();
 }
