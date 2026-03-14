@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { generatePdf } from "../../utils/pdfGenerator";
 import { generateDocx } from "../../utils/docxGenerator";
-import { triggerDownload } from "../../utils/downloadHelper";
 import { parseDocument } from "../../utils/pdfParser";
 import styles from "../create/create.module.css";
 import modifyStyles from "./modify.module.css";
@@ -95,11 +94,13 @@ export default function ModifyDocument() {
          extension = "docx";
       }
 
-      // Trigger download (mobile-friendly)
-      const blob = fileBytes instanceof Blob
-        ? fileBytes
-        : new Blob([fileBytes], { type: mimeType });
-      triggerDownload(blob, `Modified_Practical_${formData.practicalNo || "file"}.${extension}`);
+      const blob = new Blob([fileBytes], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Modified_Practical_${formData.practicalNo || "file"}.${extension}`;
+      link.click();
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error(`Error generating ${outputFormat.toUpperCase()}:`, error);
       alert(`Failed to generate Modified ${outputFormat.toUpperCase()}. Please try again.`);

@@ -1,4 +1,4 @@
-import { Document, Paragraph, TextRun, Packer, ImageRun, Header, Footer, AlignmentType, PageNumber, TextDirection, TabStopType, TabStopPosition } from "docx";
+import { Document, Paragraph, TextRun, Packer, ImageRun, Header, Footer, AlignmentType, PageNumber, TextDirection } from "docx";
 
 export async function generateDocx(data, images) {
   const children = [];
@@ -155,24 +155,10 @@ export async function generateDocx(data, images) {
           default: new Header({
             children: [
               new Paragraph({
-                tabStops: [
-                  {
-                    type: TabStopType.RIGHT,
-                    position: TabStopPosition.MAX,
-                  },
-                ],
+                alignment: AlignmentType.BETWEEN, // Subject left, Enroll right
                 children: [
                   new TextRun({
-                    text: data.subject,
-                    bold: true,
-                    size: 24,
-                    font: "Times New Roman",
-                  }),
-                  new TextRun({
-                    text: "\t",
-                  }),
-                  new TextRun({
-                    text: data.enrollmentNo,
+                    text: data.subject + "                                                                  " + data.enrollmentNo, // Hacky spacing for alignment if BETWEEN doesn't perfectly split non-tabbed text
                     bold: true,
                     size: 24,
                     font: "Times New Roman",
@@ -197,5 +183,14 @@ export async function generateDocx(data, images) {
     ],
   });
 
-  return await Packer.toBlob(doc);
+  const b64string = await Packer.toBase64String(doc);
+  // Convert base64 to Uint8Array
+  const binaryString = window.atob(b64string);
+  const len = binaryString.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+  }
+  
+  return bytes;
 }
