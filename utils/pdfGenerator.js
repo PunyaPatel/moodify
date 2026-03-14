@@ -113,19 +113,37 @@ export async function generatePdf(data, images) {
     currentY -= 20;
 
     for (const img of images) {
-      let imageBytes;
       try {
-        imageBytes = await fetch(img.dataUrl).then(res => res.arrayBuffer());
-        let embeddedImage;
-        if (img.file.type === "image/png") {
-          embeddedImage = await pdfDoc.embedPng(imageBytes);
-        } else if (img.file.type === "image/jpeg" || img.file.type === "image/jpg") {
-          embeddedImage = await pdfDoc.embedJpg(imageBytes);
-        } else {
-          continue; 
+        // Detect type from data URL prefix (more reliable than file.type on mobile)
+        let dataUrl = img.dataUrl;
+        const isPng = dataUrl.startsWith("data:image/png");
+        const isJpeg = dataUrl.startsWith("data:image/jpeg") || dataUrl.startsWith("data:image/jpg");
+
+        // If the image is not PNG or JPEG, convert it via canvas
+        if (!isPng && !isJpeg) {
+          dataUrl = await new Promise((resolve, reject) => {
+            const imgEl = new Image();
+            imgEl.onload = () => {
+              const canvas = document.createElement("canvas");
+              canvas.width = imgEl.naturalWidth;
+              canvas.height = imgEl.naturalHeight;
+              canvas.getContext("2d").drawImage(imgEl, 0, 0);
+              resolve(canvas.toDataURL("image/png"));
+            };
+            imgEl.onerror = reject;
+            imgEl.src = dataUrl;
+          });
         }
 
-        const imgDims = embeddedImage.scale(0.5); 
+        const imageBytes = await fetch(dataUrl).then(res => res.arrayBuffer());
+        let embeddedImage;
+        if (isPng || (!isPng && !isJpeg)) {
+          embeddedImage = await pdfDoc.embedPng(imageBytes);
+        } else {
+          embeddedImage = await pdfDoc.embedJpg(imageBytes);
+        }
+
+        const imgDims = embeddedImage.scale(0.5);
         let scaledWidth = imgDims.width;
         let scaledHeight = imgDims.height;
 
