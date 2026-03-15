@@ -49,23 +49,9 @@ export async function generatePdf(data, images) {
     if (!text) return;
     const cleanText = sanitizeWinAnsi(text);
     const lines = cleanText.replace(/\r/g, "").replace(/\t/g, "    ").split("\n");
-    let isFirstLineInBlock = true;
 
     for (const rawLine of lines) {
       if (rawLine === "") {
-        if (isCode) {
-          ensureSpace(spacing);
-          page.drawRectangle({
-            x: margin - 5, y: curY - 4, width: maxWidth + 10, height: spacing + 2,
-            color: rgb(245/255, 250/255, 255/255)
-          });
-          page.drawLine({ start: { x: margin - 5, y: curY - 4 }, end: { x: margin - 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-          page.drawLine({ start: { x: margin + maxWidth + 5, y: curY - 4 }, end: { x: margin + maxWidth + 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-          if (isFirstLineInBlock) {
-            page.drawLine({ start: { x: margin - 5, y: curY + spacing - 2 }, end: { x: margin + maxWidth + 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-            isFirstLineInBlock = false;
-          }
-        }
         curY -= spacing;
         continue;
       }
@@ -80,26 +66,7 @@ export async function generatePdf(data, images) {
           if (lastSp > 0) fit = fit.substring(0, lastSp);
         }
 
-        const oldPage = page;
         ensureSpace(spacing);
-        if (page !== oldPage && isCode && !isFirstLineInBlock) {
-          // close off bottom of page block
-          oldPage.drawLine({ start: { x: margin - 5, y: margin + 30 }, end: { x: margin + maxWidth + 5, y: margin + 30 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-          isFirstLineInBlock = true;
-        }
-
-        if (isCode) {
-          page.drawRectangle({
-            x: margin - 5, y: curY - 4, width: maxWidth + 10, height: spacing + 2,
-            color: rgb(245/255, 250/255, 255/255)
-          });
-          page.drawLine({ start: { x: margin - 5, y: curY - 4 }, end: { x: margin - 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-          page.drawLine({ start: { x: margin + maxWidth + 5, y: curY - 4 }, end: { x: margin + maxWidth + 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-          if (isFirstLineInBlock) {
-            page.drawLine({ start: { x: margin - 5, y: curY + spacing - 2 }, end: { x: margin + maxWidth + 5, y: curY + spacing - 2 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
-            isFirstLineInBlock = false;
-          }
-        }
 
         page.drawText(fit, {
           x: margin,
@@ -111,9 +78,6 @@ export async function generatePdf(data, images) {
         curY -= spacing;
         remaining = remaining.slice(fit.length).trimStart();
       }
-    }
-    if (isCode && !isFirstLineInBlock) {
-      page.drawLine({ start: { x: margin - 5, y: curY + spacing - 4 }, end: { x: margin + maxWidth + 5, y: curY + spacing - 4 }, thickness: 1, color: rgb(123/255, 189/255, 232/255) });
     }
   }
 
@@ -130,14 +94,14 @@ export async function generatePdf(data, images) {
     y: curY,
     size: practicalSize,
     font: timesRomanBold,
-    color: rgb(26/255, 58/255, 124/255),
+    color: rgb(0, 0, 0),
   });
   // Underline
   page.drawLine({
     start: { x: practX, y: curY - 3 },
     end: { x: practX + practW, y: curY - 3 },
     thickness: 1.2,
-    color: rgb(26/255, 58/255, 124/255),
+    color: rgb(0, 0, 0),
   });
   curY -= practicalSize + 10;
 
@@ -153,13 +117,13 @@ export async function generatePdf(data, images) {
       y: curY,
       size: aimSize,
       font: timesRomanBold,
-      color: rgb(26/255, 58/255, 124/255),
+      color: rgb(0, 0, 0),
     });
     page.drawLine({
       start: { x: margin, y: curY - 3 },
       end: { x: margin + aimW, y: curY - 3 },
       thickness: 1.2,
-      color: rgb(26/255, 58/255, 124/255),
+      color: rgb(0, 0, 0),
     });
     curY -= aimSize + 10;
   } else {
@@ -173,7 +137,7 @@ export async function generatePdf(data, images) {
     y: curY,
     size: codeSize,
     font: timesRomanBold,
-    color: rgb(26/255, 58/255, 124/255),
+    color: rgb(0, 0, 0),
   });
   curY -= codeSize + 6;
 
@@ -188,7 +152,7 @@ export async function generatePdf(data, images) {
       y: curY,
       size: codeSize,
       font: timesRomanBold,
-      color: rgb(26/255, 58/255, 124/255),
+      color: rgb(0, 0, 0),
     });
     curY -= 20;
 
@@ -253,21 +217,6 @@ export async function generatePdf(data, images) {
     const p = allPages[i];
     const d = p.getSize();
 
-    p.drawRectangle({
-      x: 0,
-      y: d.height - margin - 15,
-      width: d.width,
-      height: margin + 15,
-      color: rgb(240/255, 244/255, 255/255),
-    });
-    
-    p.drawLine({
-      start: { x: 0, y: d.height - margin - 15 },
-      end: { x: d.width, y: d.height - margin - 15 },
-      thickness: 2,
-      color: rgb(64/255, 112/255, 208/255),
-    });
-
     // Header
     if (data.subject) {
       p.drawText(data.subject, {
@@ -275,7 +224,7 @@ export async function generatePdf(data, images) {
         y: d.height - margin,
         size: headerSize,
         font: timesRomanBold,
-        color: rgb(26/255, 58/255, 124/255),
+        color: rgb(0, 0, 0),
       });
     }
     if (data.enrollmentNo) {
@@ -285,7 +234,7 @@ export async function generatePdf(data, images) {
         y: d.height - margin,
         size: headerSize,
         font: timesRomanBold,
-        color: rgb(26/255, 58/255, 124/255),
+        color: rgb(0, 0, 0),
       });
     }
 

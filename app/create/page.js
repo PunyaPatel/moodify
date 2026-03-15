@@ -91,8 +91,8 @@ export default function CreateDocument() {
       <form onSubmit={handleSubmit}>
         <div className={styles.grid2}>
           <div className="form-group">
-            <label className="form-label">Subject Name & Code</label>
-            <input type="text" name="subject" value={formData.subject} onChange={handleInputChange} className="form-input" placeholder="e.g. CE0634 Cloud Computing" required />
+            <label className="form-label">Subject Name & Code <span>(Optional)</span></label>
+            <input type="text" name="subject" value={formData.subject} onChange={handleInputChange} className="form-input" placeholder="e.g. CE0634 Cloud Computing" />
           </div>
           
           <div className="form-group">
